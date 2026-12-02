@@ -1,12 +1,10 @@
-import React from "react";
-import IDE from "../components/IDE";
+import IDE from "@/components/IDE";
 
 const Page = () => {
   return (
-    <div>
-      <h1>Editor page</h1>
+    <main className="flex flex-1 flex-col">
       <IDE />
-    </div>
+    </main>
   );
 };
 

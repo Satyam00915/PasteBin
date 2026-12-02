@@ -1,0 +1,81 @@
+"use client";
+
+import { Editor } from "@monaco-editor/react";
+import Link from "next/link";
+import CopyButton from "@/components/CopyButton";
+import EditorShell from "@/components/EditorShell";
+import { getLanguageMeta, getMonacoOptions } from "@/lib/editor";
+
+interface SnippetEditorProps {
+  title: string;
+  content: string;
+  language: string;
+  slug: string;
+  createdAtLabel: string;
+}
+
+const SnippetEditor = ({
+  title,
+  content,
+  language,
+  slug,
+  createdAtLabel,
+}: SnippetEditorProps) => {
+  const langMeta = getLanguageMeta(language);
+
+  const headerRight = (
+    <Link
+      href="/"
+      className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700/80 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-emerald-500/40 hover:text-emerald-300"
+    >
+      <span className="text-emerald-400">+</span>
+      <span>New Snippet</span>
+    </Link>
+  );
+
+  const titleNode = (
+    <div className="flex min-w-0 items-center gap-2 font-mono text-sm">
+      <span className="truncate text-zinc-100">{title}</span>
+      <span className="text-zinc-500">.{langMeta.ext}</span>
+      <span className="rounded border border-zinc-700/80 bg-zinc-800/80 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-400">
+        Read-only
+      </span>
+    </div>
+  );
+
+  const toolbarRight = (
+    <>
+      <CopyButton
+        getText={() => window.location.href}
+        label="Copy Link"
+        copiedLabel="Link Copied"
+      />
+      <CopyButton
+        getText={() => content}
+        label="Copy Code"
+        copiedLabel="Code Copied"
+      />
+    </>
+  );
+
+  return (
+    <EditorShell
+      headerRight={headerRight}
+      titleNode={titleNode}
+      toolbarRight={toolbarRight}
+      content={content}
+      language={language}
+      footerExtra={`/s/${slug} · ${createdAtLabel}`}
+    >
+      <Editor
+        value={content}
+        language={language}
+        theme="vs-dark"
+        height="62vh"
+        options={getMonacoOptions(true)}
+      />
+    </EditorShell>
+  );
+};
+
+export default SnippetEditor;

@@ -12,6 +12,7 @@
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "@prisma/orm-postgres": "^8.0.0-rc.25",
+    "axios": "^1.21.1",
     "dotenv": "^18.0.10",
     "nanoid": "^6.0.2",
     "next": "16.4.3",

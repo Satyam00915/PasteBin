@@ -42,6 +42,7 @@ export const POST = async (req: NextRequest) => {
       {
         message: "Server error",
         error,
+        success: false,
       },
       {
         status: 500,
@@ -49,4 +50,3 @@ export const POST = async (req: NextRequest) => {
     );
   }
 };
- 
