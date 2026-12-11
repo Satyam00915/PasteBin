@@ -1,4 +1,4 @@
-import type { editor } from "monaco-editor";
+import type { EditorProps } from "@monaco-editor/react";
 
 export interface LanguageOption {
   value: string;
@@ -29,22 +29,31 @@ export function getCodeStats(content: string) {
   return { lines, chars: content.length };
 }
 
-export function getMonacoOptions(
-  readOnly = false,
-): editor.IStandaloneEditorConstructionOptions {
-  return {
-    readOnly,
-    domReadOnly: readOnly,
-    fontSize: 14,
-    lineHeight: 22,
-    padding: { top: 16, bottom: 16 },
-    minimap: { enabled: false },
-    wordWrap: "on",
-    automaticLayout: true,
-    scrollBeyondLastLine: false,
-    renderLineHighlight: readOnly ? "none" : "line",
-    fontFamily: "var(--font-source-code), monospace",
-    fontLigatures: true,
-    smoothScrolling: true,
-  };
-}
+type MonacoOptions = NonNullable<EditorProps["options"]>;
+
+const BASE_MONACO_OPTIONS: MonacoOptions = {
+  fontSize: 14,
+  lineHeight: 22,
+  padding: { top: 16, bottom: 16 },
+  minimap: { enabled: false },
+  wordWrap: "on",
+  automaticLayout: true,
+  scrollBeyondLastLine: false,
+  fontFamily: "var(--font-source-code), monospace",
+  fontLigatures: true,
+  smoothScrolling: true,
+};
+
+export const EDITABLE_MONACO_OPTIONS: MonacoOptions = {
+  ...BASE_MONACO_OPTIONS,
+  readOnly: false,
+  domReadOnly: false,
+  renderLineHighlight: "line",
+};
+
+export const READONLY_MONACO_OPTIONS: MonacoOptions = {
+  ...BASE_MONACO_OPTIONS,
+  readOnly: true,
+  domReadOnly: true,
+  renderLineHighlight: "none",
+};

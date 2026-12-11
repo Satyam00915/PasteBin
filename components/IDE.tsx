@@ -1,12 +1,12 @@
 "use client";
 
-import { Editor } from "@monaco-editor/react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import CodeEditor from "@/components/CodeEditor";
 import CopyButton from "@/components/CopyButton";
 import EditorShell from "@/components/EditorShell";
-import { getLanguageMeta, getMonacoOptions, LANGUAGES } from "@/lib/editor";
+import { EDITABLE_MONACO_OPTIONS, getLanguageMeta, LANGUAGES } from "@/lib/editor";
 
 const IDE = () => {
   const [content, setContent] = useState("");
@@ -159,7 +159,7 @@ const IDE = () => {
       language={language}
       error={error}
     >
-      <Editor
+      <CodeEditor
         language={language}
         theme="vs-dark"
         height="62vh"
@@ -167,7 +167,7 @@ const IDE = () => {
           setContent(value || "");
           if (error) setError(null);
         }}
-        options={getMonacoOptions(false)}
+        options={EDITABLE_MONACO_OPTIONS}
       />
     </EditorShell>
   );

@@ -1,10 +1,10 @@
 "use client";
 
-import { Editor } from "@monaco-editor/react";
 import Link from "next/link";
+import CodeEditor from "@/components/CodeEditor";
 import CopyButton from "@/components/CopyButton";
 import EditorShell from "@/components/EditorShell";
-import { getLanguageMeta, getMonacoOptions } from "@/lib/editor";
+import { getLanguageMeta, READONLY_MONACO_OPTIONS } from "@/lib/editor";
 
 interface SnippetEditorProps {
   title: string;
@@ -67,12 +67,12 @@ const SnippetEditor = ({
       language={language}
       footerExtra={`/s/${slug} · ${createdAtLabel}`}
     >
-      <Editor
+      <CodeEditor
         value={content}
         language={language}
         theme="vs-dark"
         height="62vh"
-        options={getMonacoOptions(true)}
+        options={READONLY_MONACO_OPTIONS}
       />
     </EditorShell>
   );
