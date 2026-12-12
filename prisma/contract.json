@@ -342,6 +342,13 @@
                   "kind": "scalar"
                 }
               },
+              "isPublic": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "language": {
                 "nullable": false,
                 "type": {
@@ -372,9 +379,33 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "userId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
-            "relations": {},
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "content": {
@@ -385,6 +416,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "isPublic": {
+                  "column": "isPublic"
                 },
                 "language": {
                   "column": "language"
@@ -397,6 +431,9 @@
                 },
                 "url": {
                   "column": "url"
+                },
+                "userId": {
+                  "column": "userId"
                 }
               },
               "namespaceId": "public",
@@ -489,6 +526,21 @@
                 },
                 "to": {
                   "model": "Session",
+                  "namespace": "public"
+                }
+              },
+              "snippets": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Snippet",
                   "namespace": "public"
                 }
               }
@@ -630,6 +682,15 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "isPublic": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "language": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -656,10 +717,45 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Snippet_userId_idx_a489d58a"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Snippet"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "Snippet_userId_idx_a489d58a",
+                  "prefix": "Snippet_userId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1018,7 +1114,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8532ea3e0734e165daa73b067aae45d646d4f2c94312d517c660ebeba79bcf80"
+    "storageHash": "6d2c6e682e4dc613efdc4843170f3605e81c9d68860270ec9d199cfda857066c"
   },
   "execution": {
     "executionHash": "2ed3e4cf146aacbab7879209200ea066b4d107bbffc9d73c3e7f7afb685de6de",

@@ -6,8 +6,13 @@ model Snippet {
   content String
   title String
   language String @default("javascript")
+  isPublic Boolean @default(true)
+  userId String? 
+  user User? @relation(fields: [userId] , references: [id] , onDelete: SetNull) 
   createdAt DateTime @onCreate(now())
   updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([userId])
 }
 
 // Added by better-auth-adapter-prisma8 via `npx auth generate`.
@@ -18,6 +23,7 @@ model User {
   email         String    @unique // sortable
   emailVerified Boolean   @default(false)
   image         String?
+  snippets      Snippet[]
   createdAt     DateTime  // default is computed by Better Auth on write
   updatedAt     DateTime  @onCreate(now()) @onUpdate(now()) // default is computed by Better Auth on write
   sessions      Session[]

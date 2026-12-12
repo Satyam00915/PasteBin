@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8532ea3e0734e165daa73b067aae45d646d4f2c94312d517c660ebeba79bcf80'>;
+  StorageHashBase<'6d2c6e682e4dc613efdc4843170f3605e81c9d68860270ec9d199cfda857066c'>;
 export type ExecutionHash =
   ExecutionHashBase<'2ed3e4cf146aacbab7879209200ea066b4d107bbffc9d73c3e7f7afb685de6de'>;
 export type ProfileHash =
@@ -337,11 +337,14 @@ export namespace Models {
     content: FieldOutputTypes['public']['Snippet']['content'];
     createdAt: FieldOutputTypes['public']['Snippet']['createdAt'];
     id: FieldOutputTypes['public']['Snippet']['id'];
+    isPublic: FieldOutputTypes['public']['Snippet']['isPublic'];
     language: FieldOutputTypes['public']['Snippet']['language'];
     title: FieldOutputTypes['public']['Snippet']['title'];
     updatedAt: FieldOutputTypes['public']['Snippet']['updatedAt'];
     url: FieldOutputTypes['public']['Snippet']['url'];
-    readonly [RelationKeys]?: never;
+    userId: FieldOutputTypes['public']['Snippet']['userId'];
+    user: public_User | null;
+    readonly [RelationKeys]?: 'user';
   };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
@@ -353,7 +356,8 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     accounts: public_Account[];
     sessions: public_Session[];
-    readonly [RelationKeys]?: 'accounts' | 'sessions';
+    snippets: public_Snippet[];
+    readonly [RelationKeys]?: 'accounts' | 'sessions' | 'snippets';
   };
   export type public_Verification = {
     createdAt: FieldOutputTypes['public']['Verification']['createdAt'];
@@ -415,6 +419,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly isPublic: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
                 readonly language: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -444,11 +458,37 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['url'] }];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Snippet_userId_idx_a489d58a';
+                  readonly prefix: 'Snippet_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Snippet';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly account: {
               columns: {
@@ -966,6 +1006,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly isPublic: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly language: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -986,8 +1030,22 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly userId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'Snippet';
               readonly namespaceId: 'public';
@@ -995,10 +1053,12 @@ type ContractBase = Omit<
                 readonly content: { readonly column: 'content' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
+                readonly isPublic: { readonly column: 'isPublic' };
                 readonly language: { readonly column: 'language' };
                 readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly url: { readonly column: 'url' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -1057,6 +1117,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Session';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly snippets: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Snippet';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
