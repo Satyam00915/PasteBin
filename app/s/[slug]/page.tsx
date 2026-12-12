@@ -49,6 +49,7 @@ const SnippetPage = async ({
         language={snippet.language}
         slug={snippet.url}
         createdAtLabel={createdAtLabel}
+        isPublic={snippet.isPublic}
         readOnly={!isOwner}
       />
     </main>

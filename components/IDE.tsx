@@ -13,6 +13,23 @@ import {
 } from "@/lib/editor";
 import { useSession } from "@/lib/auth-client";
 
+const GlobeIcon = ({ className = "h-3 w-3" }: { className?: string }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+    <path d="M2 12h20" />
+  </svg>
+);
+
 const IDE = () => {
   const [content, setContent] = useState("");
   const [language, setLanguage] = useState("javascript");
@@ -133,19 +150,57 @@ const IDE = () => {
 
       <CopyButton getText={() => content} />
 
-      {session.data && (
-        <select
-          value={isPublic ? "Public" : "Private"}
-          onChange={(e) => setIsPublic(e.target.value === "Public")}
-          className="rounded-md border border-zinc-700/80 bg-zinc-800/70 px-2.5 py-1.5 text-xs font-medium text-zinc-200 outline-none transition-colors hover:border-zinc-600 focus:border-emerald-500/50 cursor-pointer"
+      {session.data ? (
+        <div
+          role="group"
+          aria-label="Snippet visibility"
+          className="inline-flex items-center rounded-md border border-zinc-700/80 bg-zinc-900/80 p-0.5 text-xs font-medium"
         >
-          <option value={"Public"} className="bg-zinc-900">
-            Public
-          </option>
-          <option value={"Private"} className="bg-zinc-900">
-            Private
-          </option>
-        </select>
+          <button
+            type="button"
+            onClick={() => setIsPublic(true)}
+            className={`inline-flex items-center gap-1 rounded px-2 py-1 transition-colors cursor-pointer ${
+              isPublic
+                ? "bg-emerald-500/15 text-emerald-300"
+                : "text-zinc-400 hover:text-zinc-200"
+            }`}
+          >
+            <GlobeIcon />
+            <span>Public</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsPublic(false)}
+            className={`inline-flex items-center gap-1 rounded px-2 py-1 transition-colors cursor-pointer ${
+              !isPublic
+                ? "bg-amber-500/15 text-amber-300"
+                : "text-zinc-400 hover:text-zinc-200"
+            }`}
+          >
+            <svg
+              className="h-3 w-3"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Private</span>
+          </button>
+        </div>
+      ) : (
+        <span
+          title="Sign in to create private snippets"
+          className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900/60 px-2.5 py-1.5 text-xs text-zinc-400"
+        >
+          <GlobeIcon className="h-3 w-3 text-emerald-400" />
+          <span>Public</span>
+        </span>
       )}
 
       <button

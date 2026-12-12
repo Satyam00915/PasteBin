@@ -16,6 +16,7 @@ interface SnippetEditorProps {
   language: string;
   slug: string;
   createdAtLabel: string;
+  isPublic: boolean;
   readOnly: boolean;
 }
 
@@ -25,6 +26,7 @@ const SnippetEditor = ({
   language,
   slug,
   createdAtLabel,
+  isPublic,
   readOnly,
 }: SnippetEditorProps) => {
   const langMeta = getLanguageMeta(language);
@@ -43,6 +45,15 @@ const SnippetEditor = ({
     <div className="flex min-w-0 items-center gap-2 font-mono text-sm">
       <span className="truncate text-zinc-100">{title}</span>
       <span className="text-zinc-500">.{langMeta.ext}</span>
+      <span
+        className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] uppercase tracking-wider ${
+          isPublic
+            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+            : "border-amber-500/30 bg-amber-500/10 text-amber-300"
+        }`}
+      >
+        {isPublic ? "Public" : "Private"}
+      </span>
       <span className="rounded border border-zinc-700/80 bg-zinc-800/80 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-400">
         {readOnly ? "Read-only" : "Editable"}
       </span>
