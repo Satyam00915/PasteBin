@@ -4,7 +4,11 @@ import Link from "next/link";
 import CodeEditor from "@/components/CodeEditor";
 import CopyButton from "@/components/CopyButton";
 import EditorShell from "@/components/EditorShell";
-import { getLanguageMeta, READONLY_MONACO_OPTIONS } from "@/lib/editor";
+import {
+  EDITABLE_MONACO_OPTIONS,
+  getLanguageMeta,
+  READONLY_MONACO_OPTIONS,
+} from "@/lib/editor";
 
 interface SnippetEditorProps {
   title: string;
@@ -12,6 +16,7 @@ interface SnippetEditorProps {
   language: string;
   slug: string;
   createdAtLabel: string;
+  readOnly: boolean;
 }
 
 const SnippetEditor = ({
@@ -20,6 +25,7 @@ const SnippetEditor = ({
   language,
   slug,
   createdAtLabel,
+  readOnly,
 }: SnippetEditorProps) => {
   const langMeta = getLanguageMeta(language);
 
@@ -38,7 +44,7 @@ const SnippetEditor = ({
       <span className="truncate text-zinc-100">{title}</span>
       <span className="text-zinc-500">.{langMeta.ext}</span>
       <span className="rounded border border-zinc-700/80 bg-zinc-800/80 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-400">
-        Read-only
+        {readOnly ? "Read-only" : "Editable"}
       </span>
     </div>
   );
@@ -72,7 +78,7 @@ const SnippetEditor = ({
         language={language}
         theme="vs-dark"
         height="62vh"
-        options={READONLY_MONACO_OPTIONS}
+        options={readOnly ? READONLY_MONACO_OPTIONS : EDITABLE_MONACO_OPTIONS}
       />
     </EditorShell>
   );

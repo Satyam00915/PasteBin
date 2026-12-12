@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { signOut, useSession } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 const AuthButton = () => {
   const { data: session, isPending } = useSession();
   const [signingOut, setSigningOut] = useState(false);
+  const router = useRouter();
 
   if (isPending) {
     return (
@@ -21,6 +23,7 @@ const AuthButton = () => {
     setSigningOut(true);
     try {
       await signOut();
+      router.refresh();
     } finally {
       setSigningOut(false);
     }
@@ -37,7 +40,11 @@ const AuthButton = () => {
     );
   }
 
-  const initial = (session.user.name?.[0] || session.user.email?.[0] || "U").toUpperCase();
+  const initial = (
+    session.user.name?.[0] ||
+    session.user.email?.[0] ||
+    "U"
+  ).toUpperCase();
 
   return (
     <div className="flex items-center gap-2">

@@ -6,6 +6,7 @@ import GoogleButton from "@/components/GoogleButton";
 import { auth } from "@/lib/auth";
 
 const Login = async () => {
+
   const session = await auth.api.getSession({
     headers: await headers(),
   });

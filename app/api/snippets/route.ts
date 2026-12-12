@@ -1,9 +1,27 @@
+import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { nanoid } from "nanoid";
+import { headers } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 export const POST = async (req: NextRequest) => {
-  const { language, content, title } = await req.json();
+  const { language, content, title, isPublic } = await req.json();
+
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.user && !isPublic) {
+    return NextResponse.json(
+      {
+        message: "Sign In to create Private Snippets",
+        success: false,
+      },
+      {
+        status: 401,
+      },
+    );
+  }
 
   if (!title || !language || !content) {
     return NextResponse.json(
@@ -25,6 +43,8 @@ export const POST = async (req: NextRequest) => {
       content,
       url,
       language,
+      userId: session?.user.id || null,
+      isPublic,
     });
 
     return NextResponse.json(

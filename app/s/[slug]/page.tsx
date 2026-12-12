@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import SnippetEditor from "@/components/SnippetEditor";
 import { db } from "@/prisma/db";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 
 const SnippetPage = async ({
   params,
@@ -13,14 +15,23 @@ const SnippetPage = async ({
   await connection();
 
   let snippet;
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
   try {
     snippet = await db.orm.public.Snippet.where({ url: slug }).first();
   } catch (error) {
     console.error(error);
     throw error;
   }
-
   if (!snippet) {
+    notFound();
+  }
+  const isOwner = Boolean(
+    session?.user.id && snippet.userId === session.user.id,
+  );
+  if (!snippet.isPublic && !isOwner) {
     notFound();
   }
 
@@ -38,6 +49,7 @@ const SnippetPage = async ({
         language={snippet.language}
         slug={snippet.url}
         createdAtLabel={createdAtLabel}
+        readOnly={!isOwner}
       />
     </main>
   );

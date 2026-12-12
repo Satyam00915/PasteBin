@@ -6,7 +6,12 @@ import { useEffect, useRef, useState } from "react";
 import CodeEditor from "@/components/CodeEditor";
 import CopyButton from "@/components/CopyButton";
 import EditorShell from "@/components/EditorShell";
-import { EDITABLE_MONACO_OPTIONS, getLanguageMeta, LANGUAGES } from "@/lib/editor";
+import {
+  EDITABLE_MONACO_OPTIONS,
+  getLanguageMeta,
+  LANGUAGES,
+} from "@/lib/editor";
+import { useSession } from "@/lib/auth-client";
 
 const IDE = () => {
   const [content, setContent] = useState("");
@@ -14,10 +19,13 @@ const IDE = () => {
   const [title, setTitle] = useState("untitled");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isPublic, setIsPublic] = useState(true);
 
   const [editingTitle, setEditingTitle] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+
+  const session = useSession();
 
   const langMeta = getLanguageMeta(language);
 
@@ -51,6 +59,7 @@ const IDE = () => {
         language,
         content,
         title: cleanTitle,
+        isPublic: session.data ? isPublic : true,
       });
 
       if (!response.data.success) {
@@ -60,7 +69,9 @@ const IDE = () => {
       router.push(`/s/${response.data.snippet.url}`);
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        setError(err.response?.data?.message || "Could not share snippet. Try again.");
+        setError(
+          err.response?.data?.message || "Could not share snippet. Try again.",
+        );
       } else {
         setError("Could not share snippet. Try again.");
       }
@@ -121,6 +132,21 @@ const IDE = () => {
       </select>
 
       <CopyButton getText={() => content} />
+
+      {session.data && (
+        <select
+          value={isPublic ? "Public" : "Private"}
+          onChange={(e) => setIsPublic(e.target.value === "Public")}
+          className="rounded-md border border-zinc-700/80 bg-zinc-800/70 px-2.5 py-1.5 text-xs font-medium text-zinc-200 outline-none transition-colors hover:border-zinc-600 focus:border-emerald-500/50 cursor-pointer"
+        >
+          <option value={"Public"} className="bg-zinc-900">
+            Public
+          </option>
+          <option value={"Private"} className="bg-zinc-900">
+            Private
+          </option>
+        </select>
+      )}
 
       <button
         type="button"
