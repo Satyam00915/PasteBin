@@ -52,7 +52,7 @@ const AuthButton = () => {
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/15 font-mono text-[11px] font-semibold text-emerald-400">
           {initial}
         </span>
-        <span className="max-w-[130px] truncate font-medium text-zinc-200">
+        <span className="max-w-32.5 truncate font-medium text-zinc-200">
           {session.user.name || session.user.email}
         </span>
       </div>
